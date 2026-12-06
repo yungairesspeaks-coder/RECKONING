@@ -21,7 +21,7 @@ Firebase is not yet connected to a real project; no credentials are in this repo
 The repo includes `railway.json`, a Node 20 Dockerfile, and `/health`. A deployment attempt failed because the connected Railway trial has expired and requires plan selection. No production service or public domain has been created. See [Docs/RAILWAY_DEPLOYMENT.md](Docs/RAILWAY_DEPLOYMENT.md).
 
 ## Unreal Engine 5
-Open `RECKONING.uproject` in Unreal Engine 5.4. This is only a minimal C++ project scaffold. The actual open world, vehicles, combat, AI, missions, interiors, driver roster, UI, controller action mappings, Firebase client integration and art assets are still to be built and tested. No Unreal build has been compiled.
+Open `RECKONING.uproject` in Unreal Engine 5.4. This is only a minimal C++ project scaffold. A native Firebase REST subsystem is now included for email/password account creation, sign-in, sign-out, and Firestore campaign/settings JSON save/load. The actual open world, vehicles, combat, AI, missions, interiors, driver roster, UI, controller action mappings and art assets are still to be built and tested. The Firebase C++ integration has not yet been compiled in Unreal Editor or tested against a live Firebase project.
 
 ## Campaign foundation
 Thirty main missions across six chapters. Complete the chapter's story missions and defeat every required rival driver before its district boss becomes available. Defeat the boss to earn the district's unique Boss Key and unlock the next district gate. The Void is the endgame district after The Core.
