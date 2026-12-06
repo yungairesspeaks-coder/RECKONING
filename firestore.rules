@@ -2,12 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId}/saves/{saveId} {
-      allow read, create, update, delete: if request.auth != null
+      allow read: if request.auth != null
+        && request.auth.uid == userId
+        && saveId in ['campaign', 'settings'];
+      allow create, update: if request.auth != null
         && request.auth.uid == userId
         && saveId in ['campaign', 'settings']
-        && request.resource.data.keys().hasOnly(['payload', 'updatedAt', 'schemaVersion'])
+        && request.resource.data.keys().hasOnly(['payload', 'payloadJson', 'updatedAt', 'schemaVersion'])
         && request.resource.data.schemaVersion == 1
-        && request.resource.data.payload is map;
+        && (
+          (request.resource.data.keys().hasAll(['payload']) && request.resource.data.payload is map)
+          || (request.resource.data.keys().hasAll(['payloadJson']) && request.resource.data.payloadJson is string)
+        );
+      allow delete: if request.auth != null
+        && request.auth.uid == userId
+        && saveId in ['campaign', 'settings'];
     }
     match /{document=**} { allow read, write: if false; }
   }
