@@ -6,7 +6,8 @@ public class RECKONING : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new string[] {
             "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
-            "GameplayTags", "UMG", "AIModule", "Niagara", "ChaosVehicles"
+            "GameplayTags", "UMG", "AIModule", "Niagara", "ChaosVehicles",
+            "HTTP", "Json", "JsonUtilities"
         });
     }
 }
