@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/saves/{saveId} {
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == userId
+        && saveId in ['campaign', 'settings']
+        && request.resource.data.keys().hasOnly(['payload', 'updatedAt', 'schemaVersion'])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.payload is map;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
