@@ -1,0 +1,22 @@
+{
+  "driver_id": "unique_driver_id",
+  "display_name": "Driver Name",
+  "bio": "Original biography",
+  "assigned_district": "district_id",
+  "signature_vehicle_id": "vehicle_id",
+  "special_weapon_id": "weapon_id",
+  "special_ability_id": "ability_id",
+  "on_foot_character_class": "Blueprint class reference",
+  "skeletal_mesh": "Skeletal mesh reference",
+  "animation_blueprint": "Animation Blueprint reference",
+  "outfit_materials": [
+    "material_reference"
+  ],
+  "accessories": [
+    "optional references"
+  ],
+  "voice_set": "voice asset reference",
+  "story_route_id": "route_id",
+  "required_campaign_defeat": false,
+  "card_art": "original/licensed art reference"
+}
