@@ -4,3 +4,5 @@
 .account-panel label{display:block;font-size:10px;letter-spacing:1.5px;color:#f2b0a9;margin:15px 0 7px}
 .account-panel input,.account-panel textarea,.account-panel select{width:100%;background:#090b10;color:#fff;border:1px solid var(--line);padding:12px;font:12px Inter,Arial,sans-serif;border-radius:0}
 .account-panel textarea{resize:vertical;line-height:1.5}.account-panel [hidden]{display:none!important}.account-panel .actions button{flex:1}.account-panel button{margin:0}
+
+.account-panel label{display:block;font-size:10px;letter-spacing:1.5px;color:#f2b0a9;margin:15px 0 7px}.account-panel input,.account-panel textarea,.account-panel select{width:100%;background:#090b10;color:#fff;border:1px solid var(--line);padding:12px;font:12px Inter,Arial,sans-serif;border-radius:0}.account-panel textarea{resize:vertical;line-height:1.5}.account-panel [hidden]{display:none!important}.account-panel .actions button{flex:1}.account-panel button{margin:0}
