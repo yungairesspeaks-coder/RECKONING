@@ -6,6 +6,7 @@
 #include "Json.h"
 #include "JsonUtilities.h"
 #include "Misc/ConfigCacheIni.h"
+#include "GenericPlatform/GenericPlatformHttp.h"
 
 void UReckoningFirebaseSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
