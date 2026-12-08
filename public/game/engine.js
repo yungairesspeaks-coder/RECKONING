@@ -393,6 +393,7 @@ export class Engine {
     [iw, ih] = fit(iw, ih);
     if (iw !== this.internal[0] || ih !== this.internal[1] || !this.scene) {
       this.freeTarget(this.scene); this.freeTarget(this.bloomA); this.freeTarget(this.bloomB);
+      this.scene = this.bloomA = this.bloomB = null; this.internal = [0, 0];
       this.scene = this.makeTarget(iw, ih, true);
       const bw = Math.max(1, iw >> 2), bh = Math.max(1, ih >> 2);
       this.bloomA = this.makeTarget(bw, bh, false);
