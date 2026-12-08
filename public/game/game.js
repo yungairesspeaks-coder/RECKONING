@@ -209,7 +209,8 @@ const sfx = new Sfx();
 const keys = new Set();
 const pressed = new Set();
 addEventListener("keydown", e => {
-  if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+  const formControl = e.target instanceof Element && e.target.matches("input, select, textarea");
+  if (!formControl && ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   if (!keys.has(e.code)) pressed.add(e.code);
   keys.add(e.code);
 });
@@ -346,6 +347,7 @@ function fireMissile(e, target) {
   missiles.push({ x: e.x + fx * 3 * e.scale, y: 1.8 * e.scale, z: e.z + fz * 3 * e.scale, yaw: e.yaw, speed: Math.max(70, e.fwd + 45), target, life: 4, team: e.team, dmg: e.team === 0 ? 55 : 30 });
   if (e.team === 0) e.missiles--;
   e.missileCd = e.team === 0 ? 0.45 : (e.kind === "boss" ? 0.35 : 5 + rng() * 3);
+  if (e.ai?.reload) { e.missileCd = e.ai.reload; e.ai.reload = 0; }
   sfx.missile(e === player ? 1 : clamp(1 - dist(e, player) / 140, 0, 1));
 }
 
@@ -412,7 +414,7 @@ function think(e, dt) {
   if (los && aim < (e.kind === "boss" ? 0.4 : 0.14) && d < 80) ctl.fire = true;
   if (los && e.missileCd <= 0 && d < 110 && aim < 0.8) {
     if (e.kind === "rival") ctl.missile = true;
-    if (e.kind === "boss") { e.ai.volley = (e.ai.volley || 0) + 1; ctl.missile = true; if (e.ai.volley >= 3) { e.ai.volley = 0; e.missileCd = e.ai.phase === 2 ? 4 : 6; } }
+    if (e.kind === "boss") { e.ai.volley = (e.ai.volley || 0) + 1; ctl.missile = true; if (e.ai.volley >= 3) { e.ai.volley = 0; e.ai.reload = e.ai.phase === 2 ? 4 : 6; } }
   }
   if (e.kind === "boss") {
     if (e.ai.phase === 1 && e.hp < e.maxHp * 0.5) {
@@ -432,7 +434,7 @@ const RIVALS = [
   { id: "rival_juno_vex", name: "JUNO VEX", color: [1, 0.85, 0.1] }
 ];
 let save = loadSave();
-let mission = null, missionIndex = 0;
+let mission = null, missionIndex = 0, missionGen = 0;
 function loadSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.completed)) return s; } catch { /* ignore corrupt save */ }
   return { district: "Neon Ruins", mission: 1, completed: [], rivalsDefeated: [], bossKeys: [], unlockedDistricts: ["Neon Ruins"], chapterComplete: false };
@@ -507,7 +509,7 @@ const MISSIONS = [
         if (!this.tracked.some(c => c.rivalId && c.alive)) { this.phase = 1; this.token = { x: e.x, z: e.z, type: "token", t: 0 }; pickups.push(this.token); }
       }
     },
-    update() { if (this.phase === 0 && RIVALS.every(r => save.rivalsDefeated.includes(r.id)) && !this.token) { this.phase = 1; this.token = { x: player.x + 10 * Math.sin(player.yaw), z: player.z + 10 * Math.cos(player.yaw), type: "token", t: 0 }; pickups.push(this.token); } return this.phase === 1 && this.token.taken; }
+    update() { if (this.phase === 0 && RIVALS.every(r => save.rivalsDefeated.includes(r.id)) && !this.token) { this.phase = 1; this.token = { x: player.x, z: player.z, type: "token", t: 0 }; pickups.push(this.token); } return this.phase === 1 && this.token.taken; }
   }),
   () => baseMission({
     id: "M04", title: "No Safe Exit",
@@ -537,6 +539,7 @@ const MISSIONS = [
       this.ready = ready;
       if (!ready) toast("BOSS LOCKED: COMPLETE CHAPTER MISSIONS AND REQUIRED RIVALS", 4);
       this.boss = null; this.phase = 0;
+      if (save.bossKeys.includes("Key of Neon")) { this.phase = 2; gateWall.opening = true; }
       this.arenaCenter = { x: (ARENA.x0 + ARENA.x1) / 2, z: (ARENA.z0 + ARENA.z1) / 2 };
     },
     objective() {
@@ -568,7 +571,7 @@ const MISSIONS = [
 ];
 
 function startMission(idx, fromCheckpoint = false) {
-  missionIndex = idx;
+  missionIndex = idx; missionGen++;
   for (const c of cars) if (c !== player) c.alive = false;
   cars.length = 0; bullets.length = 0; missiles.length = 0; pickups.length = 0;
   if (fromCheckpoint || !player) {
@@ -598,8 +601,8 @@ function completeMission() {
   writeSave();
   if (missionIndex + 1 < MISSIONS.length) {
     toast(`MISSION COMPLETE: ${mission.title.toUpperCase()}`, 3);
-    const next = missionIndex + 1;
-    setTimeout(() => { if (running) startMission(next); }, 2200);
+    const next = missionIndex + 1, gen = missionGen;
+    setTimeout(() => { if (running && gen === missionGen) startMission(next); }, 2200);
     mission = { ...mission, update() { }, objective() { return "Mission complete"; }, target() { return null; } };
   } else {
     save.chapterComplete = true; writeSave();
@@ -813,7 +816,7 @@ function drawMinimap(t) {
   for (const c of cars) if (c.alive && c.team === 1 && c.detected) marker(c.x, c.z, c.kind === "boss" ? "#ff33e6" : c.kind === "rival" ? "#ff9a1a" : "#ff2a2a", c.kind === "grunt" ? "circle" : "diamond", c.kind === "boss" ? 6 : c.kind === "rival" ? 4.5 : 3.2);
   const tgt = mission?.target?.();
   if (tgt) { mctx.strokeStyle = "#ffd84a"; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(mmX(tgt.x), mmY(tgt.z), 6 + Math.sin(t * 5) * 2, 0, Math.PI * 2); mctx.stroke(); }
-  marker(player.x, player.z, "#ffffff", "tri", 4.5, player.yaw);
+  marker(player.x, player.z, "#ffffff", "tri", 4.5, -player.yaw);
 }
 let perfVisible = true;
 function updateHud(t, dt) {
