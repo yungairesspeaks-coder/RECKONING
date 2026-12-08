@@ -12,6 +12,20 @@ npm start
 
 Open `http://localhost:3000`; health check: `http://localhost:3000/health`.
 
+## Play Chapter 1 (browser)
+Run the portal and open `http://localhost:3000/play` (Premium Edition) or `/play?cloud` for cloud mode (16:9 widescreen, fits the screen, controller-first). The game runs on a custom WebGL2 engine with 1080p, 4K, 4K→8K upscaled and native 8K presets. Controls: keyboard, Xbox One/standard gamepads (with rumble) and touch on Android.
+
+## Android APK
+`android-app/` wraps the web game with Capacitor. It requires JDK 17 and the Android SDK (platform 34).
+
+```bash
+cd android-app
+npm install
+npm run apk:debug   # android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+CI (`.github/workflows/android-apk.yml`) builds the APK on every change and uploads it as an artifact.
+
 ## Firebase accounts and cloud saves
 The website now implements Firebase email/password sign-up, sign-in/sign-out, and Firestore campaign/settings save slots. To activate it, create a Firebase project, enable Email/Password Authentication, create Firestore, set the four Firebase Web App environment variables, and deploy `firestore.rules`. See [Docs/FIREBASE_SETUP.md](Docs/FIREBASE_SETUP.md).
 
@@ -33,5 +47,5 @@ Thirty main missions across six chapters. Complete the chapter's story missions 
 - Portal/Firebase code and deployment files committed.
 - Firebase project not configured; Authentication and Firestore not verified.
 - Railway service not created; account plan blocks deployment.
-- UE5 project scaffold not compiled; no playable game build exists.
+- UE5 project scaffold not compiled; no playable Unreal build exists. A playable browser/Android build of Chapter 1 is in `public/play.html` and `android-app/`.
 - All art, characters, vehicles, music and branding must be original or properly licensed.

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png">
+  <meta name="theme-color" content="#090b10"><meta name="description" content="Play RECKONING Chapter 1: Neon Ruins in your browser.">
+  <title>RECKONING Premium Edition — Chapter 1: Neon Ruins</title>
+  <link rel="stylesheet" href="/game/play.css">
+</head>
+<body>
+  <canvas id="view" aria-label="RECKONING game view"></canvas>
+  <div id="fatal" class="fatal" hidden></div>
+
+  <div id="hud" hidden>
+    <div class="mission"><b id="missionTitle"></b><span id="missionObjective"></span></div>
+    <div id="objArrow" class="obj-arrow" hidden><i>▲</i><span id="objDist"></span></div>
+    <div id="threat" class="threat" hidden></div>
+    <div id="rivalTag" class="rival" hidden></div>
+    <div id="bossBar" class="boss" hidden><b>THE KING OF NEON</b><div class="bar"><i id="bossFill"></i></div></div>
+    <div class="vitals">
+      <div class="row"><span>ARMOR</span><div class="bar hp"><i id="hpFill"></i></div><b id="hpText"></b></div>
+      <div class="row"><span>NITRO</span><div class="bar nitro"><i id="nitroFill"></i></div></div>
+      <div class="row stats"><span>MISSILES <b id="missileCount">0</b></span><span><b id="speed">0</b> KM/H</span><span>BOSS KEYS <b id="keys">NONE</b></span></div>
+      <div id="regen" class="regen" hidden>REGENERATION PLATFORM ACTIVE</div>
+    </div>
+    <canvas id="minimap" width="220" height="220" aria-label="Tactical minimap"></canvas>
+    <div id="perf" class="perf"></div>
+    <div id="toast" class="toast"></div>
+    <div id="wrecked" class="wrecked" hidden><b>WRECKED</b><span>Restarting from checkpoint…</span></div>
+  </div>
+
+  <div id="touch" class="touch" hidden>
+    <div id="stick" class="stick" aria-label="Drive and steer"><i></i></div>
+    <div class="tbtns">
+      <button data-k="fire" class="big">FIRE</button><button data-k="missile">MSL</button>
+      <button data-k="boost">NITRO</button><button data-k="handbrake">DRIFT</button>
+    </div>
+    <div class="ttop"><button data-k="camera">CAM</button><button data-k="pause">❚❚</button></div>
+  </div>
+  <div class="rotate"><b>ROTATE TO LANDSCAPE</b><span>RECKONING plays in widescreen.</span></div>
+
+  <section id="menu" class="overlay">
+    <div class="panel">
+      <p class="eyebrow">CHAPTER 1 · NEON RUINS</p>
+      <h1>RECK<em>O</em>NING</h1>
+      <p class="edition">PREMIUM EDITION</p>
+      <p class="lede">Drive. Fight. Get out. Five missions, two required rivals and the King of Neon stand between you and the Key of Neon.</p>
+      <ul class="features"><li>4K → 8K upscaling</li><li>Cloud mode</li><li>Xbox controller + haptics</li><li>Android touch</li><li>8K photo capture</li></ul>
+      <div class="actions"><button id="newGame" class="primary">NEW GAME</button><button id="continue" class="secondary">CONTINUE</button><button id="fullscreen" class="secondary">FULLSCREEN</button></div>
+      <div class="settings">
+        <label>RESOLUTION <select class="preset"></select></label>
+        <label>SHARPENING <input class="sharp" type="range" min="0" max="1" step="0.05"></label>
+        <label class="check"><input class="dynres" type="checkbox"> DYNAMIC RESOLUTION</label>
+        <label class="check"><input class="bloom" type="checkbox"> BLOOM</label>
+        <label class="check"><input class="cloud" type="checkbox"> CLOUD MODE</label>
+        <label class="check"><input class="fill" type="checkbox"> WIDESCREEN FILL</label>
+        <p class="resinfo"></p>
+      </div>
+      <div class="controls">
+        <div><b>KEYBOARD</b>W/S or ↑/↓ drive · A/D steer · SPACE machine gun · F missile · SHIFT nitro · E handbrake · V camera · C photo · ESC pause · M mute · F2 stats</div>
+        <div><b>XBOX CONTROLLER</b>RT throttle · LT brake · left stick / D-pad steer · A fire · B missile · RB/LB nitro · X handbrake · Y camera · VIEW photo · MENU pause · D-pad + A navigate menus</div>
+        <div><b>TOUCH</b>left stick drive and steer · FIRE · MSL · NITRO · DRIFT · CAM buttons on the right</div>
+      </div>
+      <a class="back" href="/">← BACK TO PORTAL</a>
+    </div>
+  </section>
+
+  <section id="pause" class="overlay" hidden>
+    <div class="panel">
+      <p class="eyebrow">PAUSED</p>
+      <div class="actions"><button id="resume" class="primary">RESUME</button><button id="restart" class="secondary">RESTART MISSION</button><button id="quit" class="secondary">QUIT TO MENU</button></div>
+      <div class="settings">
+        <label>RESOLUTION <select class="preset"></select></label>
+        <label>SHARPENING <input class="sharp" type="range" min="0" max="1" step="0.05"></label>
+        <label class="check"><input class="dynres" type="checkbox"> DYNAMIC RESOLUTION</label>
+        <label class="check"><input class="bloom" type="checkbox"> BLOOM</label>
+        <label class="check"><input class="cloud" type="checkbox"> CLOUD MODE</label>
+        <label class="check"><input class="fill" type="checkbox"> WIDESCREEN FILL</label>
+        <p class="resinfo"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="overlay" hidden>
+    <div class="panel">
+      <p class="eyebrow">KEY OF NEON · PREMIUM EDITION</p>
+      <h2 id="resultTitle"></h2>
+      <p id="resultBody" class="lede"></p>
+      <div class="actions"><button id="again" class="primary">PLAY AGAIN</button><button id="toMenu" class="secondary">MAIN MENU</button></div>
+    </div>
+  </section>
+
+  <script type="module" src="/game/game.js"></script>
+</body>
+</html>
