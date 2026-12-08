@@ -34,7 +34,7 @@ jobs:
         working-directory: android-app/android
         run: ./gradlew assembleDebug --no-daemon
       - name: Build signed release APK
-        if: env.HAS_KEYSTORE == 'true'
+        if: env.HAS_KEYSTORE == 'true' && github.event_name != 'pull_request'
         working-directory: android-app/android
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
