@@ -1,0 +1,12 @@
+{
+  "appId": "com.reckoning.premium",
+  "appName": "RECKONING",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#090b10",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": { "androidScheme": "https" }
+}
