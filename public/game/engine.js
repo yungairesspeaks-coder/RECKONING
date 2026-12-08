@@ -432,6 +432,7 @@ export class Engine {
   }
 
   render(f) {
+    if (!this.scene) return;
     const gl = this.gl;
     const [iw, ih] = this.internal, [ow, oh] = this.out;
     this.lightPos.fill(0); this.lightCol.fill(0);
